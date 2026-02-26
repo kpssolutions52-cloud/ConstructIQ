@@ -1,0 +1,12 @@
+node_modules
+build
+dist
+.gradle
+*.log
+.git
+.gitignore
+**/target
+**/.idea
+**/.vscode
+**/.DS_Store
+

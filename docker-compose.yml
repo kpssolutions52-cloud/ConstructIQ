@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: constructiq-postgres
+    environment:
+      POSTGRES_DB: constructiq
+      POSTGRES_USER: constructiq
+      POSTGRES_PASSWORD: constructiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ./backend/constructiq-api
+      dockerfile: Dockerfile
+    container_name: constructiq-api
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/constructiq
+      SPRING_DATASOURCE_USERNAME: constructiq
+      SPRING_DATASOURCE_PASSWORD: constructiq
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: constructiq-frontend
+    depends_on:
+      - api
+    ports:
+      - "8081:80"
+
+volumes:
+  postgres_data:
+

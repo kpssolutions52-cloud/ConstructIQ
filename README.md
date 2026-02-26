@@ -54,6 +54,7 @@ Top-level layout:
 ```text
 ConstructIQ/
   README.md
+  docker-compose.yml
   docs/
     architecture.md
     backend-services.md
@@ -61,12 +62,14 @@ ConstructIQ/
     ai-orchestration.md
     phase1-backlog.md
   backend/
-    pom.xml
     constructiq-api/
-      pom.xml
+      build.gradle
+      settings.gradle
+      Dockerfile
       src/main/java/com/constructiq/api/ConstructIqApiApplication.java
       src/main/resources/application.yml
   frontend/
+    Dockerfile
     package.json
     tsconfig.json
     vite.config.ts
@@ -88,6 +91,7 @@ ConstructIQ/
 ### Prerequisites
 
 - Java 21+
+- Gradle 8+ (CLI or wrapper)
 - Node.js 20+ and npm or pnpm
 - Docker / Docker Desktop (for local DB/cache)
 
@@ -96,10 +100,8 @@ ConstructIQ/
 1. **Backend**
    - Configure database and Azure/OpenAI credentials in `backend/constructiq-api/src/main/resources/application.yml`.
    - Build and run:
-     - `cd backend`
-     - `mvn clean install`
-     - `cd constructiq-api`
-     - `mvn spring-boot:run`
+     - `cd backend/constructiq-api`
+     - `gradle bootRun`
 
 2. **Frontend**
    - `cd frontend`
@@ -107,6 +109,29 @@ ConstructIQ/
    - `npm run dev`
 
 3. Open the frontend in a browser at the URL shown by the dev server and log in via Azure AD.
+
+---
+
+## Running with Docker
+
+For a self-contained stack (Postgres + API + UI):
+
+1. From the project root:
+
+   ```bash
+   docker compose up --build
+   ```
+
+2. Once started:
+
+   - Backend API: `http://localhost:8080`
+   - Frontend UI: `http://localhost:8081`
+
+Docker Compose will:
+
+- Start a Postgres 16 instance with database `constructiq` (user/password `constructiq`).
+- Build and run the Spring Boot API container (`backend/constructiq-api/Dockerfile`).
+- Build and run the React frontend as a static site behind Nginx (`frontend/Dockerfile`).
 
 Detailed setup, module descriptions, and backlog are in the `docs/` folder.
 
